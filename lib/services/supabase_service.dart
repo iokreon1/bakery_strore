@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:roti_q/models/cart_model.dart';
 import 'package:roti_q/models/menu_model.dart';
+import 'package:roti_q/models/order_item_model.dart';
+import 'package:roti_q/models/order_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseService {
@@ -159,6 +162,82 @@ class SupabaseService {
       }
     } catch (e) {
       debugPrint('Error removing cart item: $e');
+      rethrow;
+    }
+  }
+
+  static Future<void> addOrder({
+    required String customerName,
+    required String customerAddress,
+    required String customerPhone,
+    required LatLng customerPosition,
+    required List<CartModel> carts,
+  }) async {
+    try {
+      /// 1. Create a new order on the 'orders' table
+      final order = OrderModel(
+        orderCode: 'ORD-${DateTime.now().millisecondsSinceEpoch}',
+        customerName: customerName,
+        customerAddress: customerAddress,
+        customerPhone: customerPhone,
+        customerPositionLatitude: customerPosition.latitude,
+        customerPositionLongitude: customerPosition.longitude,
+        createdAt: DateTime.now(),
+      );
+
+      final newOrder = await Supabase.instance.client
+          .from('orders')
+          .insert(
+            order.toJson(),
+          )
+          .select()
+          .single();
+
+      /// 2. Add each cart item to the order on the 'order_items' table
+      final List<OrderItemModel> orderItems = carts.map(
+        (cart) {
+          return OrderItemModel(
+            order: OrderModel.fromJson(newOrder),
+            menu: cart.menu,
+            quantity: cart.quantity!,
+          );
+        },
+      ).toList();
+
+      final orderItemsJson = orderItems.map((item) => item.toJson()).toList();
+      await Supabase.instance.client.from('order_items').insert(orderItemsJson);
+
+      log(
+        'Order placed successfully with order code: ${order.orderCode}',
+        name: 'SupabaseService.addOrder',
+      );
+    } catch (e) {
+      debugPrint('Error adding order: $e');
+      rethrow;
+    }
+  }
+
+  static Future<List<OrderModel>> fetchOrders() async {
+    try {
+      final response = await Supabase.instance.client
+          .from('orders')
+          .select(
+            '*, order_items:order_items(*, menu:menu_id(*))',
+          )
+          .order('created_at', ascending: false);
+
+      log(
+        'Fetched orders: $response',
+        name: 'SupabaseService.fetchOrders',
+      );
+
+      final orders = (response as List<dynamic>).map((e) {
+        return OrderModel.fromJson(e);
+      }).toList();
+
+      return orders;
+    } catch (e) {
+      debugPrint('Error fetching orders: $e');
       rethrow;
     }
   }

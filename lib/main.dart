@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:roti_q/constants/app_colors.dart';
 import 'package:roti_q/pages/page_shell/main_shell.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -21,10 +22,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'RotiQ',
+      debugShowCheckedModeBanner: false,
+      title: 'Roti Barokah',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.brown,
+          seedColor: AppColors.brown,
         ),
       ),
       home: const MainShell(),

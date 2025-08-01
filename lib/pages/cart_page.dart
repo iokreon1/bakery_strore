@@ -260,35 +260,43 @@ class _CartPageState extends State<CartPage> {
               16.0,
               16.0,
             ),
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return CheckoutPage();
-                    },
+            child: StreamBuilder(
+              stream: _cartController.stream,
+              builder: (context, snapshot) {
+                final cartItems = snapshot.data ?? [];
+                return ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return CheckoutPage(
+                            cartItems: cartItems,
+                          );
+                        },
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.brown,
+                    foregroundColor: AppColors.white,
+                    minimumSize: const Size(
+                      double.infinity,
+                      kMinInteractiveDimension,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                  ),
+                  child: const Text(
+                    'Checkout',
+                    style: TextStyle(
+                      fontSize: 18.0,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 );
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brown,
-                foregroundColor: AppColors.white,
-                minimumSize: const Size(
-                  double.infinity,
-                  kMinInteractiveDimension,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.0),
-                ),
-              ),
-              child: const Text(
-                'Checkout',
-                style: TextStyle(
-                  fontSize: 18.0,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
             ),
           ),
 

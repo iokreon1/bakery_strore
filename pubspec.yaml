@@ -40,6 +40,9 @@ dependencies:
   intl: ^0.20.2
   geolocator: ^14.0.2
   google_maps_flutter: ^2.12.3
+  image_picker: ^1.0.4 
+  flutter_multi_formatter: ^2.4.0
+
 
 dev_dependencies:
   flutter_test:

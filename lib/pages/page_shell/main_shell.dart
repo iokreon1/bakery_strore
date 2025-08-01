@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:roti_q/constants/app_colors.dart';
+import 'package:roti_q/pages/history_page.dart';
 import 'package:roti_q/pages/menu_page.dart';
+import 'package:roti_q/pages/about_page.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -20,8 +22,8 @@ class _MainShellState extends State<MainShell> {
     super.initState();
     _pages = [
       const MenuPage(),
-      const Placeholder(),
-      const Placeholder(),
+      const HistoryPage(),
+      const AboutPage(),
     ];
     _pageController = PageController();
     _currentIndex = 0;
@@ -75,27 +77,21 @@ class _MainShellState extends State<MainShell> {
         items: [
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
-              _currentIndex == 0
-                  ? 'assets/icons/home_active_icon.svg'
-                  : 'assets/icons/home_inactive_icon.svg',
+              _currentIndex == 0 ? 'assets/icons/home_active_icon.svg' : 'assets/icons/home_inactive_icon.svg',
               width: 35.0,
             ),
             label: 'Home',
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
-              _currentIndex == 1
-                  ? 'assets/icons/invoice_active_icon.svg'
-                  : 'assets/icons/invoice_inactive_icon.svg',
+              _currentIndex == 1 ? 'assets/icons/invoice_active_icon.svg' : 'assets/icons/invoice_inactive_icon.svg',
               width: 35.0,
             ),
             label: 'Orders',
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
-              _currentIndex == 2
-                  ? 'assets/icons/profile_active_icon.svg'
-                  : 'assets/icons/profile_inactive_icon.svg',
+              _currentIndex == 2 ? 'assets/icons/profile_active_icon.svg' : 'assets/icons/profile_inactive_icon.svg',
               width: 35.0,
             ),
             label: 'About Us',

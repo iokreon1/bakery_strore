@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:roti_q/constants/app_colors.dart';
 import 'package:roti_q/models/menu_model.dart';
+import 'package:roti_q/pages/add_menu_page.dart';
 import 'package:roti_q/pages/cart_page.dart';
+import 'package:roti_q/utils/text_formatter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/supabase_service.dart';
@@ -44,7 +46,7 @@ class _MenuPageState extends State<MenuPage> {
       backgroundColor: AppColors.white,
       appBar: AppBar(
         title: const Text(
-          'RotiQ',
+          'Roti Barokah',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: AppColors.white,
@@ -137,7 +139,7 @@ class _MenuPageState extends State<MenuPage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Rp ${menuItem.price.toStringAsFixed(0)}',
+                          TextFormatter.toRupiah(menuItem.price),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w400,
@@ -150,6 +152,24 @@ class _MenuPageState extends State<MenuPage> {
               ),
             );
           },
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          /// TODO: Implement navigate to add menu page
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                return const AddMenuPage();
+              },
+            ),
+          );
+        },
+        backgroundColor: AppColors.brown,
+        child: const Icon(
+          Icons.add_rounded,
+          color: AppColors.white,
         ),
       ),
     );

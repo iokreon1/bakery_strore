@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:roti_q/constants/app_colors.dart';
+import 'package:roti_q/models/cart_model.dart';
 import 'package:roti_q/pages/pin_location_page.dart';
 import 'package:roti_q/services/location_service.dart';
+import 'package:roti_q/services/supabase_service.dart';
 
 class CheckoutPage extends StatefulWidget {
-  const CheckoutPage({super.key});
+  final List<CartModel> cartItems;
+
+  const CheckoutPage({
+    super.key,
+    required this.cartItems,
+  });
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -88,7 +95,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
   }
 
-  void _handleCheckout() {
+  Future<void> _handleCheckout() async {
     if (_formKey.currentState!.validate()) {
       if (_selectedLocation == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -101,20 +108,37 @@ class _CheckoutPageState extends State<CheckoutPage> {
         return;
       }
 
-      final name = _nameController.text;
-      final address = _addressController.text;
-      final phone = _phoneController.text;
+      final customerName = _nameController.text;
+      final customerAddress = _addressController.text;
+      final customerPhone = _phoneController.text;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Pesanan untuk $name berhasil dibuat!',
+      await SupabaseService.addOrder(
+        customerName: customerName,
+        customerAddress: customerAddress,
+        customerPhone: customerPhone,
+        customerPosition: _selectedLocation!,
+        carts: widget.cartItems,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              'Checkout berhasil!',
+              style: TextStyle(
+                color: AppColors.white,
+                fontSize: 16.0,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            duration: Duration(
+              seconds: 2,
+            ),
           ),
-        ),
-      );
-      debugPrint(
-        'Name: $name, Address: $address, Phone: $phone, Location: $_selectedLocation',
-      );
+        );
+      }
     }
   }
 
@@ -217,7 +241,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                   if (_isGettingLocation)
                     Container(
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withAlpha(200),
                       child: const Center(
                         child: CircularProgressIndicator(
                           color: AppColors.brown,

@@ -189,6 +189,24 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
 
                   /// Call the service to add the item to the cart
                   await SupabaseService.addCartItem(cartItem);
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      backgroundColor: Colors.green,
+                      behavior: SnackBarBehavior.floating,
+                      content: Text(
+                        'Menu added to cart!',
+                        style: TextStyle(
+                          color: AppColors.white,
+                          fontSize: 16.0,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      duration: Duration(
+                        seconds: 2,
+                      ),
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.brown,
